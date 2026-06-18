@@ -1,0 +1,98 @@
+[
+  {
+    "id": "pkg-daily-001",
+    "type": "daily",
+    "name": "日卡体验装",
+    "order": 1,
+    "borrowCount": 3,
+    "durationDays": 1,
+    "price": 29.9,
+    "originalPrice": 49.9,
+    "discount": 0.6,
+    "benefits": [
+      "首次借阅赠绘本导读手册",
+      "到店免费领绘本贴纸1张"
+    ],
+    "promoText": "单日畅读",
+    "promoStyle": {
+      "color": "#FF6B35",
+      "bgColor": "#FFF3EB",
+      "fontSize": 14,
+      "fontWeight": "bold"
+    },
+    "enabled": true
+  },
+  {
+    "id": "pkg-weekly-001",
+    "type": "weekly",
+    "name": "周卡畅读装",
+    "order": 2,
+    "borrowCount": 10,
+    "durationDays": 7,
+    "price": 99,
+    "originalPrice": 149,
+    "discount": 0.66,
+    "benefits": [
+      "可一次带走10本绘本",
+      "7天内不限次到店阅读",
+      "赠亲子阅读指南电子版"
+    ],
+    "promoText": "热销推荐",
+    "promoStyle": {
+      "color": "#E91E63",
+      "bgColor": "#FCE4EC",
+      "fontSize": 14,
+      "fontWeight": "bold"
+    },
+    "enabled": true
+  },
+  {
+    "id": "pkg-monthly-001",
+    "type": "monthly",
+    "name": "月卡智享装",
+    "order": 3,
+    "borrowCount": 30,
+    "durationDays": 30,
+    "price": 299,
+    "originalPrice": 450,
+    "discount": 0.66,
+    "benefits": [
+      "每月可借30本",
+      "免费参加故事会2次",
+      "生日月赠精美礼品"
+    ],
+    "promoText": "家长首选",
+    "promoStyle": {
+      "color": "#9C27B0",
+      "bgColor": "#F3E5F5",
+      "fontSize": 14,
+      "fontWeight": "bold"
+    },
+    "enabled": true
+  },
+  {
+    "id": "pkg-yearly-001",
+    "type": "yearly",
+    "name": "年卡至尊装",
+    "order": 4,
+    "borrowCount": 365,
+    "durationDays": 365,
+    "price": 2999,
+    "originalPrice": 5400,
+    "discount": 0.55,
+    "benefits": [
+      "全年可借365本",
+      "所有活动免费参加",
+      "专属阅读顾问1对1",
+      "年底赠年度阅读报告"
+    ],
+    "promoText": "超值特惠",
+    "promoStyle": {
+      "color": "#FFD700",
+      "bgColor": "#FFF8E1",
+      "fontSize": 16,
+      "fontWeight": "bold"
+    },
+    "enabled": true
+  }
+]

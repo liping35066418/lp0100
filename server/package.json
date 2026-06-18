@@ -1,0 +1,20 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start:config": "node config-server.js",
+    "start:calc": "node calc-server.js",
+    "dev:config": "node --watch config-server.js",
+    "dev:calc": "node --watch calc-server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "绘本馆借阅套餐后端服务",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
