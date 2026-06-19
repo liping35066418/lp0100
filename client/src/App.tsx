@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -7,23 +7,15 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  type DragStartEvent,
+  type DragEndEvent,
+  type DragOverEvent
 } from '@dnd-kit/core';
-import type { DragStartEvent, DragEndEvent, DragOverEvent } from '@dnd-kit/core';
 import {
   arrayMove,
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
-import {
-  BookOpen,
-  Library,
-  Server,
-  ServerCrash,
-  RefreshCw,
-  Sun,
-  CalendarDays,
-  Calendar,
-  Crown,
-} from 'lucide-react';
+import { BookOpen, Library, Server, ServerCrash, RefreshCw } from 'lucide-react';
 import { ComponentPalette } from './components/ComponentPalette';
 import { PackageCanvas } from './components/PackageCanvas';
 import { ConfigPanel } from './components/ConfigPanel';
@@ -31,108 +23,85 @@ import { CalculatorPanel } from './components/CalculatorPanel';
 import { PackageCard } from './components/PackageCard';
 import { usePackageStore } from './store/packageStore';
 import type { PackageType } from './types';
-import { PACKAGE_TYPE_META } from './types';
 import './App.css';
-
-const ICON_MAP = { Sun, CalendarDays, Calendar, Crown };
-
-function PaletteDragOverlay({ type }: { type: PackageType }) {
-  const meta = PACKAGE_TYPE_META[type];
-  const Icon = ICON_MAP[meta.icon as keyof typeof ICON_MAP];
-  return (
-    <div className={`w-56 bg-gradient-to-br ${meta.gradient} rounded-2xl p-4 shadow-2xl text-white opacity-95`}>
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-white/25 backdrop-blur flex items-center justify-center">
-          <Icon size={22} />
-        </div>
-        <div>
-          <div className="font-bold text-base">{meta.label}</div>
-          <div className="text-xs text-white/80">点击画布完成添加</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ label, port, color }: { label: string; port: number; color: 'indigo' | 'rose' }) {
-  const [online, setOnline] = useState<boolean | null>(null);
-  useEffect(() => {
-    const check = async () => {
-      try {
-        const controller = new AbortController();
-        setTimeout(() => controller.abort(), 2000);
-        await fetch(`http://localhost:${port}${port === 3860 ? '/api/health' : '/api/packages'}`, {
-          signal: controller.signal,
-          mode: 'no-cors',
-        });
-        setOnline(true);
-      } catch {
-        setOnline(false);
-      }
-    };
-    check();
-    const interval = setInterval(check, 15000);
-    return () => clearInterval(interval);
-  }, [port]);
-
-  const cm = {
-    indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', dot: 'bg-indigo-500' },
-    rose: { bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-700', dot: 'bg-rose-500' },
-  }[color];
-
-  return (
-    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${cm.border} ${cm.bg}`}>
-      <div className="relative">
-        <span className={`block w-2 h-2 rounded-full ${online === null ? 'bg-gray-300' : online ? cm.dot : 'bg-red-500'} ${online ? 'animate-pulse' : ''}`} />
-        {online && <span className={`absolute inset-0 w-2 h-2 rounded-full ${cm.dot} animate-ping opacity-40`} />}
-      </div>
-      <span className={`text-[11px] font-semibold ${cm.text}`}>{label}</span>
-      <span className="text-[10px] text-gray-400 font-mono">{online === null ? '检查中' : online ? '在线' : '离线'}</span>
-    </div>
-  );
-}
 
 function App() {
   const {
-    packages, fetchPackages, createPackage, reorderPackages,
-    selectedId, selectPackage, togglePackageEnabled, deletePackage, error,
+    packages,
+    fetchPackages,
+    createPackage,
+    reorderPackages,
+    selectedId,
+    selectPackage,
+    togglePackageEnabled,
+    deletePackage,
+    error
   } = usePackageStore();
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
   );
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeType, setActiveType] = useState<PackageType | null>(null);
 
-  useEffect(() => { fetchPackages(); }, []);
+  useEffect(() => {
+    fetchPackages();
+  }, []);
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     setActiveId(String(active.id));
     const data = active.data.current;
-    setActiveType(data?.type === 'palette-item' ? (data.packageType as PackageType) : null);
+    if (data?.type === 'palette-item') {
+      setActiveType(data.packageType as PackageType);
+    } else {
+      setActiveType(null);
+    }
   };
 
-  const handleDragOver = (_event: DragOverEvent) => {};
+  const handleDragOver = (event: DragOverEvent) => {
+    const { active, over } = event;
+    if (!over) return;
+
+    const activeData = active.data.current;
+
+    if (activeData?.type === 'palette-item' && String(over.id) === 'package-canvas') {
+      return;
+    }
+  };
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
     setActiveType(null);
+
     if (!over) return;
+
     const activeData = active.data.current;
+
     if (activeData?.type === 'palette-item') {
       if (String(over.id) === 'package-canvas') {
-        try { await createPackage(activeData.packageType as PackageType); }
-        catch (err) { console.error('创建套餐失败:', err); }
+        try {
+          await createPackage(activeData.packageType as PackageType);
+        } catch (err) {
+          console.error('创建套餐失败:', err);
+        }
       }
       return;
     }
+
     if (activeData?.type === 'package-card') {
       const oldIndex = packages.findIndex(p => p.id === String(active.id));
       const newIndex = packages.findIndex(p => p.id === String(over.id));
+
       if (oldIndex !== newIndex && oldIndex !== -1 && newIndex !== -1) {
         const reordered = arrayMove(packages, oldIndex, newIndex);
         await reorderPackages(reordered.map(p => p.id));
@@ -140,7 +109,9 @@ function App() {
     }
   };
 
-  const activePkg = activeId ? packages.find(p => p.id === activeId) || null : null;
+  const activePkg = activeId
+    ? packages.find(p => p.id === activeId) || null
+    : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/30">
@@ -161,10 +132,19 @@ function App() {
                 </p>
               </div>
             </div>
+
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3">
-                <StatusBadge label="计费配置 (8860)" port={8860} color="indigo" />
-                <StatusBadge label="费用演算 (3860)" port={3860} color="rose" />
+                <StatusBadge
+                  label="计费配置 (8860)"
+                  port={8860}
+                  color="indigo"
+                />
+                <StatusBadge
+                  label="费用演算 (3860)"
+                  port={3860}
+                  color="rose"
+                />
               </div>
               <button
                 onClick={fetchPackages}
@@ -192,21 +172,38 @@ function App() {
       )}
 
       <main className="max-w-[1920px] mx-auto px-6 py-5">
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+        >
           <div className="flex gap-5 h-[calc(100vh-150px)] min-h-[780px]">
             <ComponentPalette />
             <PackageCanvas />
             <div className="flex flex-col gap-5 w-80 shrink-0">
-              <div className="flex-1 min-h-0"><ConfigPanel /></div>
+              <div className="flex-1 min-h-0">
+                <ConfigPanel />
+              </div>
             </div>
-            <div className="shrink-0"><CalculatorPanel /></div>
+            <div className="shrink-0">
+              <CalculatorPanel />
+            </div>
           </div>
+
           <DragOverlay>
             {activeType ? (
               <PaletteDragOverlay type={activeType} />
             ) : activePkg ? (
               <div className="w-[440px] opacity-90 shadow-2xl rounded-2xl overflow-hidden">
-                <PackageCard pkg={activePkg} isSelected={selectedId === activePkg.id} onSelect={() => selectPackage(activePkg.id)} onDelete={() => deletePackage(activePkg.id)} onToggleEnabled={() => togglePackageEnabled(activePkg.id)} />
+                <PackageCard
+                  pkg={activePkg}
+                  isSelected={selectedId === activePkg.id}
+                  onSelect={() => selectPackage(activePkg.id)}
+                  onDelete={() => deletePackage(activePkg.id)}
+                  onToggleEnabled={() => togglePackageEnabled(activePkg.id)}
+                />
               </div>
             ) : null}
           </DragOverlay>
@@ -222,6 +219,98 @@ function App() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+import { useState } from 'react';
+import { Sun, CalendarDays, Calendar, Crown } from 'lucide-react';
+import type { PackageType as PT } from './types';
+import { PACKAGE_TYPE_META as PTM } from './types';
+
+const ICON_MAP = {
+  Sun,
+  CalendarDays,
+  Calendar,
+  Crown
+};
+
+function PaletteDragOverlay({ type }: { type: PT }) {
+  const meta = PTM[type];
+  const Icon = ICON_MAP[meta.icon as keyof typeof ICON_MAP];
+  return (
+    <div
+      className={`w-56 bg-gradient-to-br ${meta.gradient} rounded-2xl p-4 shadow-2xl text-white opacity-95`}
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg bg-white/25 backdrop-blur flex items-center justify-center">
+          <Icon size={22} />
+        </div>
+        <div>
+          <div className="font-bold text-base">{meta.label}</div>
+          <div className="text-xs text-white/80">点击画布完成添加</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ label, port, color }: {
+  label: string;
+  port: number;
+  color: 'indigo' | 'rose';
+}) {
+  const [online, setOnline] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const check = async () => {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000);
+        await fetch(`http://localhost:${port}${port === 3860 ? '/api/health' : '/api/packages'}`, {
+          signal: controller.signal,
+          mode: 'no-cors'
+        });
+        clearTimeout(timeoutId);
+        setOnline(true);
+      } catch {
+        setOnline(false);
+      }
+    };
+    check();
+    const interval = setInterval(check, 15000);
+    return () => clearInterval(interval);
+  }, [port]);
+
+  const colorMap = {
+    indigo: {
+      bg: 'bg-indigo-50',
+      border: 'border-indigo-200',
+      text: 'text-indigo-700',
+      dot: 'bg-indigo-500'
+    },
+    rose: {
+      bg: 'bg-rose-50',
+      border: 'border-rose-200',
+      text: 'text-rose-700',
+      dot: 'bg-rose-500'
+    }
+  }[color];
+
+  return (
+    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${colorMap.border} ${colorMap.bg}`}>
+      <div className="relative">
+        <span className={`block w-2 h-2 rounded-full ${online === null ? 'bg-gray-300' : online ? colorMap.dot : 'bg-red-500'} ${online ? 'animate-pulse' : ''}`} />
+        {online && (
+          <span className={`absolute inset-0 w-2 h-2 rounded-full ${colorMap.dot} animate-ping opacity-40`} />
+        )}
+      </div>
+      <span className={`text-[11px] font-semibold ${colorMap.text}`}>
+        {label}
+      </span>
+      <span className="text-[10px] text-gray-400 font-mono">
+        {online === null ? '检查中' : online ? '在线' : '离线'}
+      </span>
     </div>
   );
 }
