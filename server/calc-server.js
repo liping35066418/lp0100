@@ -31,7 +31,7 @@ const calculateSingleFee = (pkg, borrowDays, bookCount) => {
 
   const basePrice = pkg.price;
   const discountRate = pkg.discount || 1;
-  const finalPrice = Number((basePrice * discountRate).toFixed(2));
+  const finalPrice = Number(basePrice.toFixed(2));
   const savedAmount = Number((pkg.originalPrice - finalPrice).toFixed(2));
 
   const dailyBookCost = borrowDays > 0 ? Number((finalPrice / bookCount).toFixed(2)) : 0;
@@ -45,7 +45,7 @@ const calculateSingleFee = (pkg, borrowDays, bookCount) => {
     originalPrice: pkg.originalPrice,
     basePrice: basePrice,
     discountRate: discountRate,
-    discountLabel: `${Math.round(discountRate * 10)}折`,
+    discountLabel: `${(discountRate * 10).toFixed(1)}折`,
     finalPrice: finalPrice,
     savedAmount: savedAmount,
     perBookCost: dailyBookCost,

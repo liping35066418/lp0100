@@ -311,7 +311,7 @@ export function ConfigPanel() {
                   className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
                 />
                 <span className="text-sm font-bold text-amber-600 w-12 text-right">
-                  {Math.round((formData.discount ?? 1) * 10)}折
+                  {((formData.discount ?? 1) * 10).toFixed(1)}折
                 </span>
               </div>
             </div>
@@ -327,10 +327,10 @@ export function ConfigPanel() {
                     ¥{(formData.originalPrice ?? 0).toFixed(2)}
                   </span>
                   <span className="text-2xl font-bold text-red-500">
-                    ¥{((formData.price ?? 0) * (formData.discount ?? 1)).toFixed(2)}
+                    ¥{(formData.price ?? 0).toFixed(2)}
                   </span>
                   <span className="text-xs font-semibold text-green-600 bg-green-100 px-1.5 py-0.5 rounded">
-                    省¥{((formData.originalPrice ?? 0) - (formData.price ?? 0) * (formData.discount ?? 1)).toFixed(0)}
+                    省¥{((formData.originalPrice ?? 0) - (formData.price ?? 0)).toFixed(0)}
                   </span>
                 </div>
               </div>

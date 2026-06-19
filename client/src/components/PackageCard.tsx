@@ -30,7 +30,7 @@ export function PackageCard({ pkg, isSelected, onSelect, onDelete, onToggleEnabl
     zIndex: isDragging ? 50 : 1
   };
 
-  const discountPercent = Math.round(pkg.discount * 10);
+  const discountPercent = (pkg.discount * 10).toFixed(1);
 
   return (
     <div
@@ -145,7 +145,7 @@ export function PackageCard({ pkg, isSelected, onSelect, onDelete, onToggleEnabl
                 </div>
               </div>
               <div className="bg-red-50 text-red-600 text-xs font-semibold px-2.5 py-1 rounded-full">
-                立省 ¥{(pkg.originalPrice - pkg.price * pkg.discount).toFixed(0)}
+                立省 ¥{(pkg.originalPrice - pkg.price).toFixed(0)}
               </div>
             </div>
 
